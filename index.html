@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Europe Trip Planner</title>
+  <style>
+    :root {
+      --bg: #f5efe4;
+      --bg-2: #e8f0eb;
+      --card: rgba(255, 250, 243, 0.84);
+      --card-solid: #fffaf3;
+      --ink: #182028;
+      --muted: #607081;
+      --line: rgba(24, 32, 40, 0.12);
+      --accent: #0f766e;
+      --accent-2: #b45309;
+      --accent-3: #7c3aed;
+      --shadow: 0 24px 60px rgba(29, 38, 47, 0.12);
+      --radius: 24px;
+      --radius-sm: 16px;
+      --slot-morning: #f8d78b;
+      --slot-afternoon: #a9d8c2;
+      --slot-night: #b9c5ff;
+      --danger: #b42318;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(180, 84, 9, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(15, 118, 110, 0.15), transparent 32%),
+        linear-gradient(180deg, var(--bg) 0%, #fbf7f1 44%, #f3f7f4 100%);
+    }
+
+    .app {
+      min-height: 100%;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before,
+    .app::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(20px);
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .app::before {
+      width: 220px;
+      height: 220px;
+      background: rgba(15, 118, 110, 0.14);
+      right: -50px;
+      top: 40px;
+    }
+
+    .app::after {
+      width: 280px;
+      height: 280px;
+      background: rgba(124, 58, 237, 0.08);
+      left: -70px;
+      bottom: 20px;
+    }
+
+    .shell {
+      position: relative;
+      max-width: 1420px;
+      margin: 0 auto;
+      z-index: 1;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.09);
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(2.4rem, 5vw, 4.8rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      max-width: 10ch;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .stat {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(24, 32, 40, 0.08);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .stat strong {
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-side {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .note {
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(180, 84, 9, 0.08));
+      border: 1px solid rgba(24, 32, 40, 0.08);
+    }
+
+    .note h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .note p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .db-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .db-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .db-grid input[type="text"] {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .db-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .db-actions button {
+      flex: 1 1 120px;
+    }
+
+    .db-status {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+      padding-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 20px;
+      padding: 18px;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      appearance: none;
+      border: 1px solid rgba(24, 32, 40, 0.14);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-width: 180px;
+      font: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: rgba(15, 118, 110, 0.55);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+      transform: translateY(-1px);
+    }
+
+    button {
+      border: 0;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn {
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: #182028;
+      color: #fffaf3;
+      box-shadow: 0 12px 24px rgba(24, 32, 40, 0.16);
+      font-weight: 700;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--ink);
+      border: 1px solid rgba(24, 32, 40, 0.1);
+      box-shadow: none;
+    }
+
+    .btn-danger {
+      background: rgba(180, 35, 24, 0.1);
+      color: var(--danger);
+      box-shadow: none;
+    }
+
+    .calendar {
+      display: grid;
+      gap: 18px;
+    }
+
+    .day-card {
+      padding: 18px;
+      background: rgba(255, 250, 243, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 16px;
+    }
+
+    .day-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .day-title-wrap {
+      display: grid;
+      gap: 8px;
+      min-width: min(520px, 100%);
+    }
+
+    .day-badge {
+      display: inline-flex;
+      width: fit-content;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.1);
+      color: var(--accent-3);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .day-title-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .day-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .day-input-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr minmax(180px, 0.55fr);
+      gap: 10px;
+    }
+
+    .day-input-row input[type="text"] {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .slot {
+      border-radius: 22px;
+      border: 1px solid rgba(24, 32, 40, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.82));
+      padding: 16px;
+      min-height: 220px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .slot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .slot-pill::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--slot-color);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--slot-color) 22%, transparent);
+    }
+
+    .slot textarea {
+      width: 100%;
+      min-height: 118px;
+      resize: vertical;
+      border-radius: 16px;
+      border: 1px solid rgba(24, 32, 40, 0.12);
+      background: rgba(255, 255, 255, 0.82);
+      padding: 12px 13px;
+      font: inherit;
+      color: var(--ink);
+      line-height: 1.55;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .slot textarea:focus {
+      border-color: rgba(15, 118, 110, 0.55);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+    }
+
+    .slot-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task-card {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(24, 32, 40, 0.1);
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .task-title {
+      flex: 1;
+      min-width: 0;
+      min-width: 160px;
+    }
+
+    .task-notes {
+      width: 100%;
+      min-height: 84px;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .task-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+    }
+
+    .task-photo {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(24, 32, 40, 0.1);
+      background: #fff;
+    }
+
+    .task-photo img {
+      display: block;
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+    }
+
+    .task-photo .photo-remove {
+      width: 26px;
+      height: 26px;
+      font-size: 0.85rem;
+    }
+
+    .task-empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 2px 0 0;
+    }
+
+    .task-add-btn,
+    .travel-add-btn,
+    .travel-remove-btn {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(24, 32, 40, 0.06);
+      color: var(--ink);
+      border: 1px solid rgba(24, 32, 40, 0.08);
+      box-shadow: none;
+      font-weight: 700;
+    }
+
+    .travel-card {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      margin: -2px 0 2px;
+      border-radius: 24px;
+      border: 1px solid rgba(15, 118, 110, 0.14);
+      background:
+        linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(180, 84, 9, 0.06)),
+        rgba(255, 255, 255, 0.66);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .travel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .travel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .travel-title::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 0 6px rgba(15, 118, 110, 0.09);
+    }
+
+    .travel-route {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .travel-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr 1fr;
+      gap: 12px;
+    }
+
+    .travel-field,
+    .upload-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .travel-field label,
+    .upload-field label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .travel-field select,
+    .travel-field input[type="text"] {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .travel-field select {
+      appearance: none;
+      border: 1px solid rgba(24, 32, 40, 0.14);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      outline: none;
+    }
+
+    .travel-field select:focus {
+      border-color: rgba(15, 118, 110, 0.55);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+    }
+
+    .travel-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .upload-input {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px dashed rgba(24, 32, 40, 0.18);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .upload-input input { max-width: 180px; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid rgba(24, 32, 40, 0.1);
+      box-shadow: 0 10px 24px rgba(24, 32, 40, 0.08);
+      min-height: 150px;
+    }
+
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      background: #edf2f4;
+    }
+
+    .photo-meta {
+      padding: 10px 10px 12px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .photo-meta strong {
+      font-size: 0.88rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .photo-meta span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .photo-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(24, 32, 40, 0.78);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .photo-empty {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px dashed rgba(24, 32, 40, 0.18);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.48);
+      font-size: 0.92rem;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed rgba(24, 32, 40, 0.18);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.44);
+    }
+
+    .status {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(24, 32, 40, 0.9);
+      color: #fffaf3;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .status.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .slot-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .travel-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .task-actions {
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 16px; }
+      .hero-main, .hero-side, .toolbar { padding: 18px; }
+      .hero-main { min-height: unset; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .day-card { padding: 14px; }
+      input[type="text"] { min-width: 100%; width: 100%; }
+      .day-title-wrap { min-width: 0; }
+      .toolbar, .toolbar-left, .toolbar-right { align-items: stretch; }
+      .toolbar-left, .toolbar-right { width: 100%; }
+      .toolbar button, .toolbar input { width: 100%; }
+      .upload-input { width: 100%; justify-content: center; }
+      .day-input-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="shell">
+      <section class="hero">
+        <div class="panel hero-main">
+          <div>
+            <div class="eyebrow">Europe trip planner</div>
+            <h1>Plan each day by morning, afternoon, and night.</h1>
+            <p>
+              Map your trip in a clean calendar format built for easy scanning. Each day gets
+              its own card, and every slot can hold the exact sights, reservations, or travel
+              notes you want to keep in view.
+            </p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <span>Days in itinerary</span>
+              <strong id="daysCount">0</strong>
+            </div>
+            <div class="stat">
+              <span>Filled tasks</span>
+              <strong id="filledCount">0</strong>
+            </div>
+            <div class="stat">
+              <span>Saved locally</span>
+              <strong>Yes</strong>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel hero-side">
+          <div class="note">
+            <h2>How it works</h2>
+            <p>
+              Add as many days as you need, rename them for each city, and write separate plans
+              for morning, afternoon, and night. Everything persists in your browser.
+            </p>
+          </div>
+          <div class="note">
+            <h2>Good for</h2>
+            <p>
+              Multi-city Europe routes, train days, museum timing, dinner reservations, and
+              flexible itineraries that need both structure and room to breathe.
+            </p>
+          </div>
+          <div class="note db-panel">
+            <h2>Database sync</h2>
+            <p>
+              Connect the planner to Supabase to store one trip record in Postgres. Keep the
+              app static on Vercel and let the browser sync the itinerary JSON for you.
+            </p>
+            <div class="db-grid">
+              <input id="supabaseUrl" type="text" placeholder="https://your-project.supabase.co" aria-label="Supabase URL" />
+              <input id="supabaseAnonKey" type="text" placeholder="Supabase anon key" aria-label="Supabase anon key" />
+              <input id="supabaseSlug" type="text" placeholder="trip key, e.g. europe-summer-2026" aria-label="Trip key" />
+            </div>
+            <div class="db-actions">
+              <button class="btn btn-secondary" id="connectDbBtn">Connect</button>
+              <button class="btn btn-secondary" id="syncDbBtn">Sync now</button>
+              <button class="btn btn-secondary" id="disconnectDbBtn">Disconnect</button>
+            </div>
+            <div class="db-status" id="dbStatus">Database sync is off. The app is saving locally only.</div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel toolbar">
+        <div class="toolbar-left">
+          <span class="label">Trip name</span>
+          <input id="tripName" type="text" value="Summer Europe Journey" aria-label="Trip name" />
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-secondary" id="addDayBtn">Add day</button>
+          <button class="btn btn-secondary" id="seedBtn">Load sample route</button>
+          <button class="btn btn-danger" id="clearBtn">Clear itinerary</button>
+        </div>
+      </section>
+
+      <section id="calendar" class="calendar" aria-live="polite"></section>
+    </div>
+    <div class="status" id="status">Saved</div>
+  </main>
+
+  <script src="./supabase-config.js"></script>
+  <script>
+    const STORAGE_KEY = "europe-trip-planner-v1";
+    const calendarEl = document.getElementById("calendar");
+    const tripNameEl = document.getElementById("tripName");
+    const daysCountEl = document.getElementById("daysCount");
+    const filledCountEl = document.getElementById("filledCount");
+    const statusEl = document.getElementById("status");
+    const dbStatusEl = document.getElementById("dbStatus");
+    const supabaseUrlEl = document.getElementById("supabaseUrl");
+    const supabaseAnonKeyEl = document.getElementById("supabaseAnonKey");
+    const supabaseSlugEl = document.getElementById("supabaseSlug");
+    const connectDbBtn = document.getElementById("connectDbBtn");
+    const syncDbBtn = document.getElementById("syncDbBtn");
+    const disconnectDbBtn = document.getElementById("disconnectDbBtn");
+    const addDayBtn = document.getElementById("addDayBtn");
+    const seedBtn = document.getElementById("seedBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const DB_CONFIG_KEY = "europe-trip-planner-db-v1";
+    const DB_TABLE = "trip_plans";
+    const EMBEDDED_DB_CONFIG = window.TRIP_PLANNER_SUPABASE || {};
+    const dbState = {
+      url: EMBEDDED_DB_CONFIG.url || "",
+      anonKey: EMBEDDED_DB_CONFIG.anonKey || "",
+      slug: slugify(EMBEDDED_DB_CONFIG.slug || "europe-summer-2026"),
+      connected: false,
+      syncing: false
+    };
+    let dbSyncTimer = null;
+
+    function uid(prefix) {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function emptyTask(title = "", notes = "") {
+      return {
+        id: uid("task"),
+        title,
+        notes,
+        images: []
+      };
+    }
+
+    function normalizeTask(task) {
+      if (typeof task === "string") {
+        const text = task.trim();
+        return text ? emptyTask("", text) : emptyTask();
+      }
+
+      if (!task || typeof task !== "object") {
+        return emptyTask();
+      }
+
+      return {
+        id: task.id || uid("task"),
+        title: task.title || "",
+        notes: task.notes || task.text || "",
+        images: normalizeImages(task.images)
+      };
+    }
+
+    function normalizeSlot(slot) {
+      if (slot && Array.isArray(slot.tasks)) {
+        return { tasks: slot.tasks.map(normalizeTask) };
+      }
+
+      if (typeof slot === "string") {
+        const text = slot.trim();
+        return { tasks: text ? [emptyTask("", text)] : [] };
+      }
+
+      if (Array.isArray(slot)) {
+        return { tasks: slot.map(normalizeTask) };
+      }
+
+      return { tasks: [] };
+    }
+
+    function normalizeTransfer(transfer) {
+      const normalized = {
+        enabled: Boolean(transfer?.enabled),
+        mode: transfer?.mode || "",
+        details: transfer?.details || "",
+        departure: transfer?.departure || "",
+        arrival: transfer?.arrival || ""
+      };
+
+      if (!normalized.enabled) {
+        normalized.enabled = Boolean(normalized.mode || normalized.details || normalized.departure || normalized.arrival);
+      }
+
+      return normalized;
+    }
+
+    function normalizeImages(images) {
+      if (!Array.isArray(images)) return [];
+      return images.map((image, index) => ({
+        id: image?.id || `${uid("img")}-${index}`,
+        name: image?.name || `Image ${index + 1}`,
+        src: image?.src || "",
+        dayNote: image?.dayNote || ""
+      })).filter((image) => image.src);
+    }
+
+    const defaultState = () => ({
+      tripName: "Summer Europe Journey",
+      days: [
+        {
+          label: "Day 1",
+          location: "Paris",
+          date: "2026-07-01",
+          slots: {
+            morning: {
+              tasks: [
+                emptyTask("Flight arrives", "Land in Paris, transfer to the hotel, and get settled."),
+                emptyTask("Check in", "Drop bags, freshen up, and reset before exploring.")
+              ]
+            },
+            afternoon: {
+              tasks: [
+                emptyTask("Seine walk", "Walk along the river and stop at Île de la Cité."),
+                emptyTask("Coffee break", "Find a nearby cafe and keep the pace light.")
+              ]
+            },
+            night: {
+              tasks: [
+                emptyTask("Dinner in Le Marais", "Book a table and keep the evening relaxed.")
+              ]
+            }
+          },
+          transfer: {
+            enabled: false,
+            mode: "",
+            details: "",
+            departure: "",
+            arrival: ""
+          },
+          images: []
+        },
+        {
+          label: "Day 2",
+          location: "Paris",
+          date: "2026-07-02",
+          slots: {
+            morning: {
+              tasks: [
+                emptyTask("Louvre opening slot", "Arrive early and keep breakfast nearby."),
+                emptyTask("Palais-Royal stroll", "Browse and wander before lunch.")
+              ]
+            },
+            afternoon: {
+              tasks: [
+                emptyTask("Tuileries Garden", "Relax in the park between activities.")
+              ]
+            },
+            night: {
+              tasks: [
+                emptyTask("Seine cruise", "Reserve a sunset boat and dinner after."),
+                emptyTask("Night photos", "Capture the river and bridges before heading back.")
+              ]
+            }
+          },
+          transfer: {
+            enabled: true,
+            mode: "train",
+            details: "TGV to Amsterdam, aim for a reserved seat and light luggage.",
+            departure: "Depart 08:12 from Paris",
+            arrival: "Arrive around 11:20 and head straight to the hotel"
+          },
+          images: []
+        },
+        {
+          label: "Day 3",
+          location: "Amsterdam",
+          date: "2026-07-03",
+          slots: {
+            morning: {
+              tasks: [
+                emptyTask("Train arrival", "Take the morning train and settle in.")
+              ]
+            },
+            afternoon: {
+              tasks: [
+                emptyTask("Canal walk", "Explore Jordaan and nearby bridges."),
+                emptyTask("Museum stop", "Pick one museum and keep the plan flexible.")
+              ]
+            },
+            night: {
+              tasks: [
+                emptyTask("Canal-side dinner", "Pick a calm restaurant and end the day slowly."),
+                emptyTask("Night photos", "Walk after dark and capture reflections.")
+              ]
+            }
+          },
+          transfer: {
+            enabled: false,
+            mode: "",
+            details: "",
+            departure: "",
+            arrival: ""
+          },
+          images: []
+        }
+      ]
+    });
+
+    const slotMeta = {
+      morning: { label: "Morning", color: "var(--slot-morning)" },
+      afternoon: { label: "Afternoon", color: "var(--slot-afternoon)" },
+      night: { label: "Night", color: "var(--slot-night)" }
+    };
+
+    const transportOptions = [
+      { value: "", label: "Select transport" },
+      { value: "flight", label: "Flight" },
+      { value: "train", label: "Train" },
+      { value: "bus", label: "Bus" },
+      { value: "ferry", label: "Ferry" },
+      { value: "car", label: "Car / ride" },
+      { value: "metro", label: "Metro / tram" },
+      { value: "walk", label: "Walk" },
+      { value: "other", label: "Other" }
+    ];
+
+    function slugify(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "europe-summer-2026";
+    }
+
+    function loadDbConfig() {
+      try {
+        const raw = localStorage.getItem(DB_CONFIG_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed) return;
+        dbState.url = parsed.url || "";
+        dbState.anonKey = parsed.anonKey || "";
+        dbState.slug = parsed.slug || dbState.slug;
+      } catch {
+        return;
+      }
+    }
+
+    function saveDbConfig() {
+      localStorage.setItem(DB_CONFIG_KEY, JSON.stringify({
+        url: dbState.url,
+        anonKey: dbState.anonKey,
+        slug: dbState.slug
+      }));
+    }
+
+    function syncDbForm() {
+      supabaseUrlEl.value = dbState.url;
+      supabaseAnonKeyEl.value = dbState.anonKey;
+      supabaseSlugEl.value = dbState.slug;
+    }
+
+    function setDbStatus(message, tone = "neutral") {
+      dbStatusEl.textContent = message;
+      dbStatusEl.style.color = tone === "ok"
+        ? "var(--accent)"
+        : tone === "error"
+          ? "var(--danger)"
+          : "var(--muted)";
+    }
+
+    function dbReady() {
+      return Boolean(dbState.url && dbState.anonKey && dbState.slug);
+    }
+
+    function dbHeaders() {
+      return {
+        apikey: dbState.anonKey,
+        Authorization: `Bearer ${dbState.anonKey}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Prefer: "return=representation"
+      };
+    }
+
+    async function dbRequest(path, options = {}) {
+      const response = await fetch(`${dbState.url.replace(/\/$/, "")}${path}`, {
+        ...options,
+        headers: {
+          ...dbHeaders(),
+          ...(options.headers || {})
+        }
+      });
+      const text = await response.text();
+      let data = null;
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
+      }
+      if (!response.ok) {
+        const message = (data && typeof data === "object" && (data.message || data.error_description)) || response.statusText || String(data || "Request failed");
+        throw new Error(message || "Supabase request failed");
+      }
+      return data;
+    }
+
+    async function loadRemoteState() {
+      if (!dbReady()) {
+        setDbStatus("Database sync is off. The app is saving locally only.");
+        return null;
+      }
+
+      const rows = await dbRequest(`/rest/v1/${DB_TABLE}?slug=eq.${encodeURIComponent(dbState.slug)}&select=state,name,slug,updated_at`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          apikey: dbState.anonKey,
+          Authorization: `Bearer ${dbState.anonKey}`
+        }
+      });
+
+      const row = Array.isArray(rows) ? rows[0] : null;
+      if (!row?.state) return null;
+      return row;
+    }
+
+    async function saveRemoteState() {
+      if (!dbReady() || !dbState.connected) return;
+      dbState.syncing = true;
+      syncDbBtn.textContent = "Syncing...";
+
+      try {
+        await dbRequest(`/rest/v1/${DB_TABLE}?on_conflict=slug`, {
+          method: "POST",
+          body: JSON.stringify({
+            slug: dbState.slug,
+            name: state.tripName,
+            state
+          }),
+          headers: {
+            Prefer: "resolution=merge-duplicates,return=representation"
+          }
+        });
+        setDbStatus(`Saved to Supabase as "${dbState.slug}".`, "ok");
+      } finally {
+        dbState.syncing = false;
+        syncDbBtn.textContent = "Sync now";
+      }
+    }
+
+    function scheduleRemoteSave() {
+      if (!dbReady() || !dbState.connected) return;
+      window.clearTimeout(dbSyncTimer);
+      dbSyncTimer = window.setTimeout(() => {
+        saveRemoteState().catch((error) => {
+          setDbStatus(`Database sync failed: ${error.message}`, "error");
+        });
+      }, 500);
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.days)) return defaultState();
+        return normalizeState(parsed);
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function normalizeState(input) {
+      return {
+        tripName: input.tripName || "Summer Europe Journey",
+        days: input.days.map((day, index) => ({
+          label: day.label || `Day ${index + 1}`,
+          location: day.location || (looksLikeDate(day.date) ? "" : (day.date || "")),
+          date: looksLikeDate(day.date) ? day.date : (day.actualDate || ""),
+          slots: normalizeDaySlots(day),
+          transfer: normalizeTransfer(day.transfer),
+          images: []
+        }))
+      };
+    }
+
+    function normalizeDaySlots(day) {
+      const morning = normalizeSlot(day.slots?.morning);
+      const afternoon = normalizeSlot(day.slots?.afternoon);
+      const night = normalizeSlot(day.slots?.night);
+      const legacyImages = normalizeImages(day.images);
+
+      if (legacyImages.length) {
+        if (morning.tasks.length) {
+          morning.tasks[0].images = [...(morning.tasks[0].images || []), ...legacyImages];
+        } else {
+          morning.tasks.push({
+            ...emptyTask("Reference photos", "Imported from the previous day-level photo layout."),
+            images: legacyImages
+          });
+        }
+      }
+
+      return { morning, afternoon, night };
+    }
+
+    function looksLikeDate(value) {
+      const text = String(value || "").trim();
+      return Boolean(
+        /^\d{4}-\d{2}-\d{2}$/.test(text) ||
+        /^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}$/.test(text) ||
+        /^\d{4}$/.test(text)
+      );
+    }
+
+    function saveState(showToast = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderStats();
+      scheduleRemoteSave();
+      if (showToast) flashStatus("Saved");
+    }
+
+    function flashStatus(message) {
+      statusEl.textContent = message;
+      statusEl.classList.add("show");
+      window.clearTimeout(flashStatus.timer);
+      flashStatus.timer = window.setTimeout(() => statusEl.classList.remove("show"), 1100);
+    }
+
+    function renderStats() {
+      daysCountEl.textContent = state.days.length;
+      const tasks = state.days.reduce((count, day) => {
+        return count + Object.values(day.slots).reduce((slotCount, slot) => {
+          return slotCount + (slot?.tasks?.filter((task) => task.title || task.notes || (task.images || []).length).length || 0);
+        }, 0);
+      }, 0);
+      filledCountEl.textContent = tasks;
+    }
+
+    function renderCalendar() {
+      calendarEl.innerHTML = "";
+
+      if (!state.days.length) {
+        calendarEl.innerHTML = `
+          <div class="empty">
+            No days yet. Use “Add day” to build your itinerary.
+          </div>
+        `;
+        renderStats();
+        return;
+      }
+
+      state.days.forEach((day, dayIndex) => {
+        const dayCard = document.createElement("article");
+        dayCard.className = "day-card";
+        dayCard.innerHTML = `
+          <div class="day-header">
+            <div class="day-title-wrap">
+              <div class="day-badge">Itinerary day</div>
+              <div class="day-title-row">
+                <div class="day-input-row">
+                  <input
+                    type="text"
+                    aria-label="Title for day ${dayIndex + 1}"
+                    data-field="label"
+                    data-day-index="${dayIndex}"
+                    value="${escapeAttribute(day.label)}"
+                    placeholder="Day title"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Location for day ${dayIndex + 1}"
+                    data-field="location"
+                    data-day-index="${dayIndex}"
+                    value="${escapeAttribute(day.location || "")}"
+                    placeholder="City or region"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Date for day ${dayIndex + 1}"
+                    data-field="date"
+                    data-day-index="${dayIndex}"
+                    value="${escapeAttribute(day.date)}"
+                    placeholder="YYYY-MM-DD"
+                  />
+                </div>
+                <div class="day-meta">Use the left field for the title, the middle field for the city, and the right field for the date.</div>
+              </div>
+            </div>
+            <button class="btn btn-danger" data-action="remove-day" data-index="${dayIndex}">Remove day</button>
+          </div>
+          <div class="slot-grid">
+            ${Object.entries(slotMeta).map(([slotKey, meta]) => renderSlot(day, dayIndex, slotKey, meta)).join("")}
+          </div>
+        `;
+        calendarEl.appendChild(dayCard);
+
+        if (dayIndex < state.days.length - 1) {
+          calendarEl.insertAdjacentHTML(
+            "beforeend",
+            day.transfer?.enabled ? renderTravelCard(day, dayIndex, state.days[dayIndex + 1]) : renderTravelPrompt(dayIndex)
+          );
+        }
+      });
+
+      renderStats();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replaceAll("\n", " ");
+    }
+
+    function renderSlot(day, dayIndex, slotKey, meta) {
+      const slot = day.slots?.[slotKey] || { tasks: [] };
+      const tasks = Array.isArray(slot.tasks) ? slot.tasks : [];
+
+      return `
+        <section class="slot" style="--slot-color: ${meta.color};">
+          <div class="slot-header">
+            <div class="slot-pill">${meta.label}</div>
+          </div>
+          <div class="task-list">
+            ${tasks.length ? tasks.map((task, taskIndex) => renderTask(dayIndex, slotKey, task, taskIndex, meta)).join("") : '<div class="task-empty">No tasks yet. Add one for this time of day.</div>'}
+          </div>
+          <div class="slot-footer">
+            <span>Add multiple tasks to this time block</span>
+            <button class="task-add-btn" type="button" data-action="add-task" data-day-index="${dayIndex}" data-slot-key="${slotKey}">+ Add task</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTask(dayIndex, slotKey, task, taskIndex, meta) {
+      const taskId = escapeAttribute(task.id || uid("task"));
+      return `
+        <article class="task-card" data-task-id="${taskId}">
+          <div class="task-header">
+            <input
+              class="task-title"
+              type="text"
+              aria-label="${meta.label} task title ${taskIndex + 1} for day ${dayIndex + 1}"
+              placeholder="Task title"
+              data-kind="task"
+              data-field="title"
+              data-day-index="${dayIndex}"
+              data-slot-key="${slotKey}"
+              data-task-index="${taskIndex}"
+              value="${escapeAttribute(task.title || "")}"
+            />
+            <button class="btn btn-danger" type="button" data-action="remove-task" data-day-index="${dayIndex}" data-slot-key="${slotKey}" data-task-index="${taskIndex}">Remove</button>
+          </div>
+          <textarea
+            class="task-notes"
+            aria-label="${meta.label} task notes ${taskIndex + 1} for day ${dayIndex + 1}"
+            placeholder="Details, timing, reservation info, or reminders"
+            data-kind="task"
+            data-field="notes"
+            data-day-index="${dayIndex}"
+            data-slot-key="${slotKey}"
+            data-task-index="${taskIndex}"
+          >${escapeHtml(task.notes || "")}</textarea>
+          <div class="task-actions">
+            <label class="upload-input">
+              <span>Upload photo</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                data-action="upload-task-images"
+                data-day-index="${dayIndex}"
+                data-slot-key="${slotKey}"
+                data-task-index="${taskIndex}"
+              />
+            </label>
+            <span class="upload-note">Attach photos to this activity.</span>
+          </div>
+          ${renderTaskPhotos(task.images || [], dayIndex, slotKey, taskIndex)}
+        </article>
+      `;
+    }
+
+    function renderTaskPhotos(images, dayIndex, slotKey, taskIndex) {
+      if (!images.length) {
+        return `<div class="task-empty">No photos attached yet.</div>`;
+      }
+
+      return `
+        <div class="task-photo-grid">
+          ${images.map((image, imageIndex) => `
+            <figure class="task-photo">
+              <button class="photo-remove" type="button" data-action="remove-task-image" data-day-index="${dayIndex}" data-slot-key="${slotKey}" data-task-index="${taskIndex}" data-image-id="${escapeAttribute(image.id)}" aria-label="Remove photo ${imageIndex + 1}">×</button>
+              <img src="${escapeAttribute(image.src)}" alt="${escapeAttribute(image.name || `Task image ${imageIndex + 1}`)}" />
+            </figure>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderTravelPrompt(dayIndex) {
+      return `
+        <section class="travel-card">
+          <div class="travel-header">
+            <div class="travel-title">Optional travel segment</div>
+            <div class="travel-route">Add a connector only when this day moves to another city.</div>
+          </div>
+          <button class="travel-add-btn" type="button" data-action="enable-travel" data-day-index="${dayIndex}">Add travel to next day</button>
+        </section>
+      `;
+    }
+
+    function renderTravelCard(day, dayIndex, nextDay) {
+      return `
+        <section class="travel-card">
+          <div class="travel-header">
+            <div class="travel-title">Travel to next city</div>
+            <div class="travel-route">
+              ${escapeHtml(day.location || day.label)} → ${escapeHtml(nextDay.location || nextDay.label)}
+            </div>
+          </div>
+          <div class="travel-grid">
+            <div class="travel-field">
+              <label for="transport-${dayIndex}">Transport</label>
+              <select id="transport-${dayIndex}" data-kind="travel" data-field="mode" data-day-index="${dayIndex}">
+                ${transportOptions.map((option) => `
+                  <option value="${escapeAttribute(option.value)}" ${option.value === (day.transfer?.mode || "") ? "selected" : ""}>
+                    ${escapeHtml(option.label)}
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+            <div class="travel-field">
+              <label for="departure-${dayIndex}">Departure</label>
+              <input
+                id="departure-${dayIndex}"
+                type="text"
+                placeholder="e.g. 08:12 from Paris Gare du Nord"
+                data-kind="travel"
+                data-field="departure"
+                data-day-index="${dayIndex}"
+                value="${escapeAttribute(day.transfer?.departure || "")}"
+              />
+            </div>
+            <div class="travel-field">
+              <label for="arrival-${dayIndex}">Arrival / notes</label>
+              <input
+                id="arrival-${dayIndex}"
+                type="text"
+                placeholder="e.g. arrive 11:20, seat 12A, check-in at 3 PM"
+                data-kind="travel"
+                data-field="arrival"
+                data-day-index="${dayIndex}"
+                value="${escapeAttribute(day.transfer?.arrival || "")}"
+              />
+            </div>
+          </div>
+          <div class="travel-field">
+            <label for="travel-details-${dayIndex}">Travel details</label>
+            <input
+              id="travel-details-${dayIndex}"
+              type="text"
+              placeholder="Tickets, platform, baggage, transfer time, booking code"
+              data-kind="travel"
+              data-field="details"
+              data-day-index="${dayIndex}"
+              value="${escapeAttribute(day.transfer?.details || "")}"
+            />
+          </div>
+          <div class="travel-actions">
+            <button class="travel-remove-btn" type="button" data-action="disable-travel" data-day-index="${dayIndex}">Remove travel</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function addDay() {
+      const nextNumber = state.days.length + 1;
+      state.days.push({
+        label: `Day ${nextNumber}`,
+        location: "",
+        date: "",
+        slots: { morning: { tasks: [] }, afternoon: { tasks: [] }, night: { tasks: [] } },
+        transfer: normalizeTransfer({ enabled: false }),
+        images: []
+      });
+      renderCalendar();
+      saveState();
+    }
+
+    function removeDay(index) {
+      state.days.splice(index, 1);
+      state.days = state.days.map((day, dayIndex) => ({
+        ...day,
+        label: day.label.startsWith("Day ") ? `Day ${dayIndex + 1}` : day.label
+      }));
+      renderCalendar();
+      saveState();
+    }
+
+    function loadSample() {
+      state = defaultState();
+      tripNameEl.value = state.tripName;
+      renderCalendar();
+      saveState();
+      flashStatus("Sample route loaded");
+    }
+
+    function clearItinerary() {
+      state = {
+        tripName: tripNameEl.value || "Europe Trip",
+        days: []
+      };
+      renderCalendar();
+      saveState();
+      flashStatus("Itinerary cleared");
+    }
+
+    async function connectDatabase() {
+      dbState.url = supabaseUrlEl.value.trim().replace(/\/$/, "");
+      dbState.anonKey = supabaseAnonKeyEl.value.trim();
+      dbState.slug = slugify(supabaseSlugEl.value);
+      saveDbConfig();
+      syncDbForm();
+
+      if (!dbReady()) {
+        dbState.connected = false;
+        setDbStatus("Enter the Supabase URL, anon key, and trip key to connect.", "error");
+        return;
+      }
+
+      connectDbBtn.textContent = "Connecting...";
+      try {
+        const row = await loadRemoteState();
+        dbState.connected = true;
+        if (row?.state) {
+          state = normalizeState(row.state);
+          tripNameEl.value = state.tripName;
+          document.title = `${state.tripName} | Europe Trip Planner`;
+          renderCalendar();
+          flashStatus("Loaded trip from Supabase");
+        } else {
+          await saveRemoteState();
+          flashStatus("Connected to Supabase");
+        }
+        setDbStatus(`Connected to Supabase. Syncing trip "${dbState.slug}".`, "ok");
+      } catch (error) {
+        dbState.connected = false;
+        setDbStatus(`Supabase connection failed: ${error.message}`, "error");
+      } finally {
+        connectDbBtn.textContent = "Connect";
+      }
+    }
+
+    function disconnectDatabase() {
+      dbState.connected = false;
+      dbState.url = supabaseUrlEl.value.trim().replace(/\/$/, "");
+      dbState.anonKey = supabaseAnonKeyEl.value.trim();
+      dbState.slug = slugify(supabaseSlugEl.value);
+      saveDbConfig();
+      setDbStatus("Database sync is off. The app is saving locally only.");
+    }
+
+    calendarEl.addEventListener("input", (event) => {
+      const target = event.target;
+      if (target.matches("input[data-kind='day']")) {
+        const dayIndex = Number(target.dataset.dayIndex);
+        const field = target.dataset.field;
+        state.days[dayIndex][field] = target.value;
+        saveState(false);
+      } else if (target.matches("input[data-kind='task'], textarea[data-kind='task']")) {
+        const dayIndex = Number(target.dataset.dayIndex);
+        const slotKey = target.dataset.slotKey;
+        const taskIndex = Number(target.dataset.taskIndex);
+        const field = target.dataset.field;
+        state.days[dayIndex].slots[slotKey].tasks[taskIndex][field] = target.value;
+        saveState(false);
+      } else if (target.matches("input[data-kind='travel']")) {
+        const dayIndex = Number(target.dataset.dayIndex);
+        const field = target.dataset.field;
+        state.days[dayIndex].transfer[field] = target.value;
+        if (field === "mode" || field === "details" || field === "departure" || field === "arrival") {
+          state.days[dayIndex].transfer.enabled = true;
+        }
+        saveState(false);
+      }
+    });
+
+    calendarEl.addEventListener("change", (event) => {
+      const target = event.target;
+      if (target.matches("input[data-kind='day'], input[data-kind='task'], textarea[data-kind='task'], input[data-kind='travel'], select[data-kind='travel']")) {
+        if (target.matches("select[data-kind='travel']")) {
+          const dayIndex = Number(target.dataset.dayIndex);
+          state.days[dayIndex].transfer.mode = target.value;
+          state.days[dayIndex].transfer.enabled = true;
+        }
+        const dayIndex = Number(target.dataset.dayIndex);
+        saveState();
+      }
+    });
+
+    calendarEl.addEventListener("click", (event) => {
+      const actionButton = event.target.closest("[data-action]");
+      if (!actionButton) return;
+
+      const action = actionButton.dataset.action;
+      const dayIndex = Number(actionButton.dataset.dayIndex);
+      const slotKey = actionButton.dataset.slotKey;
+      const taskIndex = Number(actionButton.dataset.taskIndex);
+
+      if (action === "remove-day") {
+        removeDay(Number(actionButton.dataset.index));
+        return;
+      }
+
+      if (action === "add-task") {
+        state.days[dayIndex].slots[slotKey].tasks.push(emptyTask());
+        renderCalendar();
+        saveState();
+        flashStatus("Task added");
+        return;
+      }
+
+      if (action === "remove-task") {
+        state.days[dayIndex].slots[slotKey].tasks.splice(taskIndex, 1);
+        renderCalendar();
+        saveState();
+        flashStatus("Task removed");
+        return;
+      }
+
+      if (action === "enable-travel") {
+        state.days[dayIndex].transfer.enabled = true;
+        renderCalendar();
+        saveState();
+        flashStatus("Travel added");
+        return;
+      }
+
+      if (action === "disable-travel") {
+        state.days[dayIndex].transfer.enabled = false;
+        state.days[dayIndex].transfer = normalizeTransfer({ enabled: false });
+        renderCalendar();
+        saveState();
+        flashStatus("Travel removed");
+        return;
+      }
+
+      if (action === "remove-task-image") {
+        const imageId = actionButton.dataset.imageId;
+        const task = state.days[dayIndex].slots[slotKey].tasks[taskIndex];
+        task.images = (task.images || []).filter((image) => image.id !== imageId);
+        renderCalendar();
+        saveState();
+        flashStatus("Image removed");
+      }
+    });
+
+    calendarEl.addEventListener("change", async (event) => {
+      const target = event.target;
+      if (!target.matches("input[data-action='upload-task-images']")) return;
+      const dayIndex = Number(target.dataset.dayIndex);
+      const slotKey = target.dataset.slotKey;
+      const taskIndex = Number(target.dataset.taskIndex);
+      const files = Array.from(target.files || []).filter((file) => file.type.startsWith("image/"));
+      if (!files.length) {
+        target.value = "";
+        return;
+      }
+
+      const uploaded = await Promise.all(files.map(async (file) => ({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        name: file.name,
+        src: await fileToDataUrl(file),
+        dayNote: `Uploaded ${new Date().toLocaleDateString()}`
+      })));
+
+      const task = state.days[dayIndex].slots[slotKey].tasks[taskIndex];
+      task.images = [...(task.images || []), ...uploaded];
+      target.value = "";
+      renderCalendar();
+      saveState();
+      flashStatus(files.length === 1 ? "Image added" : `${files.length} images added`);
+    });
+
+    addDayBtn.addEventListener("click", addDay);
+    seedBtn.addEventListener("click", loadSample);
+    clearBtn.addEventListener("click", clearItinerary);
+    connectDbBtn.addEventListener("click", connectDatabase);
+    syncDbBtn.addEventListener("click", async () => {
+      if (!dbState.connected) {
+        await connectDatabase();
+        return;
+      }
+      await saveRemoteState().catch((error) => {
+        setDbStatus(`Database sync failed: ${error.message}`, "error");
+      });
+    });
+    disconnectDbBtn.addEventListener("click", disconnectDatabase);
+
+    tripNameEl.addEventListener("input", () => {
+      state.tripName = tripNameEl.value;
+      document.title = state.tripName ? `${state.tripName} | Europe Trip Planner` : "Europe Trip Planner";
+      saveState(false);
+    });
+
+    loadDbConfig();
+    syncDbForm();
+    if (dbReady()) {
+      setDbStatus("Supabase settings loaded. Click Connect to sync your trip.");
+    } else {
+      setDbStatus("Database sync is off. The app is saving locally only.");
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("Failed to read file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    renderCalendar();
+    tripNameEl.value = state.tripName;
+    document.title = `${state.tripName} | Europe Trip Planner`;
+    renderStats();
+
+    if (dbReady()) {
+      connectDatabase().catch((error) => {
+        setDbStatus(`Supabase connection failed: ${error.message}`, "error");
+      });
+    }
+  </script>
+</body>
+</html>
